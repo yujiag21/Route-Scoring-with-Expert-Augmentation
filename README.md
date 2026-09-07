@@ -23,6 +23,8 @@ This project provides a pipeline for scoring synthetic routes based on their fea
    ```
    - `<path_to_route_json>`: Path to the input JSON file containing route dictionaries.
    - `<path_to_features_json>`: Path where the processed features should be saved as a JSON file.
+
+   Each route record carries the four route-level properties used by the scorer, in this order: `cost`, `volume`, `complexity` and `feasibility`. (In earlier revisions the second and third were named `price` and `stability` in the output columns; the quantities are unchanged.)
 3. **Predict Route Scores**
    
    Once you have the route features, use the `main.py` script to predict the scores for each route.
@@ -46,7 +48,7 @@ This project provides a pipeline for scoring synthetic routes based on their fea
    - `--save_picture`: also render route images into the output directory
    - `--save_excel`: also save an `.xlsx` alongside the CSV
    - `--model_dir <dir>`: directory holding `fine_tune_encoder_cls.pt`, `encoder_sdf_prediction.pt`, `main_network_sdf_prediction.pt`, and (optionally) `hyperparams.json`. Defaults to `model/`.
-   - `--lora_alpha <int>`: override the LoRA scaling factor (otherwise read from `hyperparams.json`).
+   - `--lora_alpha <int>`: override the LoRA $\alpha$ (otherwise read from `hyperparams.json`). The scaling applied to the adapter update is $\alpha/r$, not $\alpha$ itself.
 
    All other architecture hyperparameters (`encoding_size`, `lora_r`, `num_classes`, `input_size`) are auto-inferred from the checkpoint's `state_dict`, so you don't need to pass them.
 
@@ -68,9 +70,12 @@ This project provides a pipeline for scoring synthetic routes based on their fea
 - `route_feature_processing.py`: Script to process route data and generate feature sets.
 - `main.py`: Script to predict the regression score for routes based on processed features.
 - `main_fine_tuned.py`: Script that runs the fine-tuned LoRA classifier and the regression network jointly, producing per-step scores, a route-level rating, and a continuous score.
-- `fine_tuning/`: Fine-tuning scripts (`fine_tune_encoder_5_classes.py`, `fine_tune_encoder.py`) for adapting the encoder with LoRA on expert-labeled data.
+- `fine_tuning/`: Fine-tuning code for adapting the encoder with LoRA on expert-labeled data (`fine_tune_encoder.py`, with the LoRA layers and the rating head in `models.py`).
 - `finder.yml`: Conda environment configuration file.
-- `data/`: Directory to store route data and output files.
+- `data/`: Route data, model outputs, and the released datasets:
+  - `data/expert_assessment/final_assessment_table.xlsx`: the 121-route expert-consensus development set used for fine-tuning. Sheet `assessment` holds one row per reviewed route (per-reaction expert scores, route-level mean and minimum, route category, the model's predicted TED and the rank it assigned, and whether the model's rank-1 route was the literature reference); sheet `data_dictionary` documents every column.
+  - `data/testset/testset.csv`: the independent 50-route validation set, with the individual ratings collected from 16 chemists, the derived consensus and majority categories, and the model predictions.
+  - `data/testset/rater_id_map.csv`: anonymised rater identifiers and the number of routes each of them rated.
 - `model/`: Directory containing pre-trained and fine-tuned model checkpoints used for scoring.
 - `reaction_class_summ_20.csv`: Summary of reaction classes for reference.
 ## Additional Files for AiZynthFinder 
@@ -82,21 +87,21 @@ These files and example dataset can be downloaded from https://drive.google.com/
 
 ## Fine tune
 
-The encoder can be further fine-tuned on a small expert-labeled dataset (per-reaction 5-class feasibility scores). LoRA is applied to every linear layer of the `DeepSetEncoder`; the pretrained base weights stay frozen, and only the LoRA adapters (`A`, `B`) and a new classification head are trained.
+The encoder can be further fine-tuned on a small expert-labeled dataset (per-reaction 5-class feasibility scores). LoRA is applied to every linear layer of the `DeepSetEncoder`; the pretrained base weights stay frozen, and only the LoRA adapters (`A`, `B`) and a new classification head are trained. `fine_tune_encoder.py` is the script used to produce the fine-tuning results reported in the paper; an earlier version circulated as `fine_tune_encoder_5_classes.py` and is superseded by it.
 
 **K-fold cross-validation (default):**
 ```bash
-python fine_tuning/fine_tune_encoder_5_classes.py --mode kfold
+python fine_tuning/fine_tune_encoder.py --mode kfold
 ```
 
 **Full-data training (saves checkpoint):**
 ```bash
-python fine_tuning/fine_tune_encoder_5_classes.py --mode full --save_model
+python fine_tuning/fine_tune_encoder.py --mode full --save_model
 ```
 
 **Custom hyperparameters:**
 ```bash
-python fine_tuning/fine_tune_encoder_5_classes.py \
+python fine_tuning/fine_tune_encoder.py \
     --mode full --seed_data 42 --num_epochs 300 --lr 0.003 --save_model
 ```
 

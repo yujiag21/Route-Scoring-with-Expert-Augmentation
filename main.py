@@ -129,7 +129,7 @@ def main(args):
 
     df_test['predicted_distance'] = predictions_list
     df_output = df_test[
-        ['molecule_index', 'image_index', 'SMILES', 'cost', 'stability', 'feasibility', 'reaction_list', 'distance',
+        ['molecule_index', 'image_index', 'SMILES', 'cost', 'complexity', 'feasibility', 'reaction_list', 'distance',
          'predicted_distance', 'reactants']]
     df_output.rename({"feasibility_input": 'reaction_class'})
 

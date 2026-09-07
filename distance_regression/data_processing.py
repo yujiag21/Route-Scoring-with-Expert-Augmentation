@@ -122,7 +122,7 @@ def data_process(distances_dict, mode='sdf'):
     # Convert the 'Data' column to separate columns
     df = pd.concat([df.drop(['Data'], axis=1), df['Data'].apply(pd.Series)], axis=1)
     # df = df.drop(df.columns[-1], axis=1)
-    df.columns=(['SMILES', 'cost', 'price', 'stability', 'feasibility', 'reaction_list', 'distance', 'reactants'])
+    df.columns=(['SMILES', 'cost', 'volume', 'complexity', 'feasibility', 'reaction_list', 'distance', 'reactants'])
     
     reaction_class = pd.read_csv(os.path.join(ROOT_DIR, 'reaction_class_summ_20.csv'))
     reaction_feasibility=[]
@@ -149,7 +149,7 @@ def data_process(distances_dict, mode='sdf'):
     df['feasibility_input']=feasibility_input
     df['feasibility'] = feasibility
 
-    inputs = [ [c]+[p]+[s]+[fe] for c,p,s,fe in zip(df['cost'] ,df['price'] ,df['stability'],df['feasibility']) ]
+    inputs = [ [c]+[v]+[e]+[fe] for c,v,e,fe in zip(df['cost'] ,df['volume'] ,df['complexity'],df['feasibility']) ]
     df['inputs']=inputs
 
     rows_with_empty_items = df.apply(lambda row: any(isinstance(item, list) and len(item) == 0 for item in row), axis=1)

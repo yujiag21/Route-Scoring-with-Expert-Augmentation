@@ -29,7 +29,7 @@ if ROOT_DIR not in sys.path:
 
 from utils import canonicalize_route, save_picture, add_indices
 from distance_regression.data_processing import data_process, input_process
-from fine_tuning.fine_tune_encoder_5_classes import (
+from fine_tuning.models import (
     DeepSetEncoder,
     DeepSetEncoderWithLoRAAndCls,
     NeuralNetwork,
@@ -296,7 +296,7 @@ def main(args):
     # ---- Build output DataFrame ----
     output_cols = [
         "molecule_index", "image_index", "SMILES",
-        "cost", "stability", "feasibility",
+        "cost", "complexity", "feasibility",
         "reaction_list",
         "route_score",            # continuous regression score
         "route_rating_3bin",      # route-level 3-class (0/1/2)

@@ -29,7 +29,7 @@ from aizynthfinder.reactiontree import ReactionTree
 from route_feature_processing import WeightedScorer
 from utils import canonicalize_route
 from distance_regression.data_processing import data_process
-from fine_tuning.fine_tune_encoder_5_classes import (
+from fine_tuning.models import (
     DeepSetEncoder,
     DeepSetEncoderWithLoRAAndCls,
     NeuralNetwork,
@@ -450,7 +450,7 @@ def main():
     )
 
     print("\n[Step 4b] Loading route score model (encoder + main_network)...")
-    other_feature_size = 4  # [cost, price, stability, feasibility]
+    other_feature_size = 4  # [cost, volume, complexity, feasibility]
     encoder, main_network = load_route_score_model(
         model_dir=args.model_dir,
         encoding_size=encoding_size,
